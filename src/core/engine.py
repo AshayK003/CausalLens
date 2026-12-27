@@ -3,6 +3,7 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass
 from enum import Enum
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import pandas as pd
@@ -15,6 +16,12 @@ from ..utils.validators import (
 )
 from .arima_its import run_arima_its
 
+if TYPE_CHECKING:
+    from .arima_its import ITSResult
+    from .bsts import BSTSResult
+    from .did import DiDResult
+    from .synthetic_control import SyntheticControlResult
+
 __all__ = ["causal_effect", "Method", "CausalResult"]
 
 logger = logging.getLogger(__name__)
@@ -22,14 +29,14 @@ logger = logging.getLogger(__name__)
 
 def _make_result(
     method: str,
-    src,
+    src: ITSResult | BSTSResult | DiDResult | SyntheticControlResult,
     dates: list[str],
     n_pre: int,
     n_post: int,
     _counterfactual: str = "counterfactual",
     _fitted: str | None = "fitted_values",
     _observed: str = "observed",
-    **extra,
+    **extra: Any,
 ) -> CausalResult:
     """Build a CausalResult from any method-specific result object."""
     cf = getattr(src, _counterfactual)

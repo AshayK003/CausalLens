@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 
 import numpy as np
 
@@ -14,7 +15,7 @@ def run_placebo_test(
     real_intervention_idx: int,
     n_placebos: int = 50,
     seed: int = 42,
-    on_progress=None,
+    on_progress: Callable[[int, int], None] | None = None,
 ) -> dict:
     rng = np.random.default_rng(seed)
     n = len(y)
