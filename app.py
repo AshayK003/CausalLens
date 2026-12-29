@@ -334,10 +334,24 @@ def show_results(result_dict: dict, metric_col: str):
     p_value = result_dict["p_value"]
     significant = result_dict["significant"]
 
+    # Streamlit applies the selected color scale to each delta's own sign.
+    delta_colors = {
+        "No preference": "off",
+        "Higher is better": "normal",
+        "Lower is better": "inverse",
+    }
+    preference = st.sidebar.selectbox(
+        "Preferred direction",
+        options=list(delta_colors),
+        key=f"effect_direction_{metric_col}",
+        help=f"Color changes in {metric_col} by whether they are desirable. "
+        "This only affects the Effect Size and Adjusted Effect cards.",
+    )
+    delta_color = delta_colors[preference]
+
     # ── Metric cards: Effect Size gets hero treatment, others are compact ──
     hero_col, stat_col1, stat_col2, stat_col3 = st.columns([3, 2, 2, 2])
     with hero_col:
-        delta_color = "normal" if effect > 0 else "inverse"
         st.metric(
             "Effect Size",
             f"{effect:+.2f}",
@@ -480,12 +494,16 @@ def show_results(result_dict: dict, metric_col: str):
             ci_lower=[adjusted_ci_lower] * len(result_dict["dates"]),
             ci_upper=[adjusted_ci_upper] * len(result_dict["dates"]),
         )
-        st.plotly_chart(whatif_fig, use_container_width=True)
+        st.plotly_chart(whatif_fig, use_container_width=True, key="whatif_chart")
 
         w_col1, w_col2, w_col3, w_col4 = st.columns(4)
         with w_col1:
-            st.metric("Adjusted Effect", f"{adjusted_effect:+.2f}",
-                      delta=f"{adjusted_effect_pct:+.1f}%")
+            st.metric(
+                "Adjusted Effect",
+                f"{adjusted_effect:+.2f}",
+                delta=f"{adjusted_effect_pct:+.1f}%",
+                delta_color=delta_color,
+            )
         with w_col2:
             st.metric("p-value", f"{adjusted_p_value:.4f}")
         with w_col3:
